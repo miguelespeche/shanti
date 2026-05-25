@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHANTI Pilates - Gestión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-shanti { background-color: #f4f1ea; }
+        .text-shanti { color: #6b705c; }
+        .btn-shanti { background-color: #a5a58d; color: white; }
+        .btn-shanti:hover { background-color: #6b705c; }
+    </style>
+</head>
+<body class="bg-shanti font-sans min-h-screen text-gray-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-serif font-bold text-shanti tracking-wider">SHANTI PILATES</h1>
+            <div id="logout-zone" class="hidden">
+                <span id="user-logged-name" class="mr-4 font-medium text-gray-600"></span>
+                <button onclick="logout()" class="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 mt-6">
+        
+        <section id="login-section" class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-md mt-12">
+            <div class="mb-6 text-center">
+                <img src="tu-imagen.jpg" alt="Gimnasio Shanti" class="w-full h-48 object-cover rounded-lg shadow-sm onerror-fallback" onerror="this.src='https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80'">
+                <p class="text-xs text-gray-400 mt-1">Gimnasio Shanti Pilates</p>
+            </div>
+
+            <h2 class="text-xl font-semibold mb-4 text-center text-shanti">Ingreso al Sistema</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Usuario</label>
+                    <input type="text" id="username" class="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-shanti focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Contraseña</label>
+                    <input type="password" id="password" class="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-shanti focus:outline-none">
+                </div>
+                <button onclick="login()" class="w-full btn-shanti py-2 rounded font-semibold transition">Ingresar</button>
+                <div class="text-xs text-gray-400 text-center mt-4 bg-gray-50 p-2 rounded">
+                    <strong>Prueba de accesos:</strong><br>
+                    Admin: user `admin` / pass `admin`<br>
+                    Alumno: user `alumno1` / pass `1234`
+                </div>
+            </div>
+        </section>
+
+        <section id="alumno-panel" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-serif text-shanti mb-2">Mi Estado</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+                    <p><strong>Estado de Cuenta:</strong> <span id="al-estado" class="px-2 py-0.5 rounded text-xs font-bold"></span></p>
+                    <p><strong>Vencimiento de Cuota:</strong> <span id="al-vence" class="font-medium"></span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-md md:col-span-2">
+                    <h3 class="text-lg font-bold text-shanti mb-4">Reservar un Turno (10 Camas Disponibles por hora)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b text-gray-500 text-sm">
+                                    <th class="p-2">Horario</th>
+                                    <th class="p-2">Camas Libres</th>
+                                    <th class="p-2">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="al-tabla-turnos">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-lg font-bold text-shanti mb-4">Mis Turnos Agendados</h3>
+                    <ul id="al-mis-turnos" class="space-y-2">
+                        </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-panel" class="hidden space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-green-500">
+                    <p class="text-sm text-gray-500 font-medium">Alumnos al Día</p>
+                    <p id="adm-count-aldia" class="text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-yellow-500">
+                    <p class="text-sm text-gray-500 font-medium">Próximos a Vencer (7 días o menos)</p>
+                    <p id="adm-count-vencer" class="text-2xl font-bold text-gray-800">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-500">
+                    <p class="text-sm text-gray-500 font-medium">Camas Totales por Turno</p>
+                    <p class="text-2xl font-bold text-gray-800">10 Camas</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-shanti">Listado General de Alumnos</h3>
+                    <button onclick="mostrarModalCrear()" class="btn-shanti px-4 py-2 rounded text-sm font-medium">+ Nuevo Alumno</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-600 text-sm border-b">
+                                <th class="p-3">Nombre</th>
+                                <th class="p-3">Usuario/Pass</th>
+                                <th class="p-3">Estado</th>
+                                <th class="p-3">Vencimiento</th>
+                                <th class="p-3">Turnos Asignados</th>
+                                <th class="p-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adm-tabla-alumnos">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h3 class="text-xl font-bold text-shanti mb-4">Monitor de Ocupación de Camas</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="adm-monitor-turnos">
+                    </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal-alumno" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full space-y-4">
+            <h3 id="modal-titulo" class="text-lg font-bold text-shanti">Editar Alumno</h3>
+            <input type="hidden" id="edit-id">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                <input type="text" id="edit-nombre" class="w-full p-2 border rounded mt-1">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Usuario</label>
+                    <input type="text" id="edit-user" class="w-full p-2 border rounded mt-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Contraseña</label>
+                    <input type="text" id="edit-pass" class="w-full p-2 border rounded mt-1">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Estado de Pago</label>
+                    <select id="edit-pago" class="w-full p-2 border rounded mt-1">
+                        <option value="Al día">Al día</option>
+                        <option value="Vencido">Vencido</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Vencimiento</label>
+                    <input type="date" id="edit-vence" class="w-full p-2 border rounded mt-1">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button onclick="cerrarModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded text-sm">Cancelar</button>
+                <button onclick="guardarAlumno()" class="px-4 py-2 btn-shanti rounded text-sm">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-asignar-turno" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full space-y-4">
+            <h3 class="text-lg font-bold text-shanti">Asignar Turno Manual</h3>
+            <input type="hidden" id="asig-alumno-id">
+            <p class="text-sm text-gray-600">Asignar turno para: <span id="asig-alumno-nombre" class="font-bold"></span></p>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Seleccionar Horario</label>
+                <select id="asig-turno-select" class="w-full p-2 border rounded mt-1">
+                    </select>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button onclick="cerrarModalTurno()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded text-sm">Cancelar</button>
+                <button onclick="ejecutarAsignacionManual()" class="px-4 py-2 btn-shanti rounded text-sm">Asignar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DATOS LOCAL EN MEMORIA (Simula el servidor)
+        let alumnos = [
+            { id: 1, nombre: "María López", user: "alumno1", pass: "1234", estado: "Al día", vence: "2026-06-15", turnos: ["08:00 HS", "19:00 HS"] },
+            { id: 2, nombre: "Juan Pérez", user: "alumno2", pass: "1234", estado: "Al día", vence: "2026-05-28", turnos: ["09:00 HS"] },
+            { id: 3, nombre: "Ana Gómez", user: "alumno3", pass: "1234", estado: "Vencido", vence: "2026-05-10", turnos: [] }
+        ];
+
+        let turnosHorarios = [
+            { hora: "08:00 HS", maxCamas: 10 },
+            { hora: "09:00 HS", maxCamas: 10 },
+            { hora: "10:00 HS", maxCamas: 10 },
+            { hora: "18:00 HS", maxCamas: 10 },
+            { hora: "19:00 HS", maxCamas: 10 },
+            { hora: "20:00 HS", maxCamas: 10 },
+        ];
+
+        let usuarioLogueado = null;
+
+        // MANEJO DE LOGIN
+        function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if(u === 'admin' && p === 'admin') {
+                usuarioLogueado = { tipo: 'admin', nombre: 'Administrador' };
+                cargarPanelAdmin();
+            } else {
+                const alumno = alumnos.find(a => a.user === u && a.pass === p);
+                if(alumno) {
+                    usuarioLogueado = { tipo: 'alumno', id: alumno.id, nombre: alumno.nombre };
+                    cargarPanelAlumno();
+                } else {
+                    alert('Usuario o contraseña incorrectos');
+                }
+            }
+        }
+
+        function logout() {
+            usuarioLogueado = null;
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('alumno-panel').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('logout-zone').classList.add('hidden');
+        }
+
+        // CONTROLADORES DE INTERFAZ DEL ALUMNO
+        function cargarPanelAlumno() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('alumno-panel').classList.remove('hidden');
+            document.getElementById('logout-zone').classList.remove('hidden');
+            document.getElementById('user-logged-name').innerText = `Hola, ${usuarioLogueado.nombre}`;
+
+            const al = alumnos.find(a => a.id === usuarioLogueado.id);
+            
+            // Estado y Vencimiento
+            const estBadge = document.getElementById('al-estado');
+            estBadge.innerText = al.estado;
+            estBadge.className = al.estado === 'Al día' ? 'bg-green-100 text-green-800 p-1 rounded font-bold' : 'bg-red-100 text-red-800 p-1 rounded font-bold';
+            document.getElementById('al-vence').innerText = al.vence;
+
+            renderTurnosAlumno(al);
+        }
+
+        function renderTurnosAlumno(al) {
+            // Tabla de turnos disponibles para reservar
+            const tbody = document.getElementById('al-tabla-turnos');
+            tbody.innerHTML = '';
+            
+            turnosHorarios.forEach(t => {
+                const ocupados = alumnos.filter(a => a.turnos.includes(t.hora)).length;
+                const libres = t.maxCamas - ocupados;
+                const yaTieneEsteTurno = al.turnos.includes(t.hora);
+
+                let btnHtml = '';
+                if(yaTieneEsteTurno) {
+                    btnHtml = `<button onclick="cancelarTurnoAlumno('${t.hora}')" class="bg-red-500 text-white text-xs px-3 py-1 rounded hover:bg-red-600">Darse de Baja</button>`;
+                } else if(libres > 0) {
+                    btnHtml = `<button onclick="reservarTurnoAlumno('${t.hora}')" class="btn-shanti text-xs px-3 py-1 rounded">Reservar</button>`;
+                } else {
+                    btnHtml = `<span class="text-red-500 text-xs font-bold">Completo</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="border-b text-sm">
+                        <td class="p-2 font-medium">${t.hora}</td>
+                        <td class="p-2">${libres} / ${t.maxCamas} camas</td>
+                        <td class="p-2">${btnHtml}</td>
+                    </tr>
+                `;
+            });
+
+            // Mis turnos agendados
+            const listaMisTurnos = document.getElementById('al-mis-turnos');
+            listaMisTurnos.innerHTML = '';
+            if(al.turnos.length === 0) {
+                listaMisTurnos.innerHTML = `<li class="text-sm text-gray-500">No tienes turnos agendados.</li>`;
+            } else {
+                al.turnos.forEach(t => {
+                    listaMisTurnos.innerHTML += `
+                        <li class="flex justify-between items-center bg-gray-50 p-2 rounded text-sm font-medium">
+                            <span>🧘 ${t}</span>
+                        </li>
+                    `;
+                });
+            }
+        }
+
+        function reservarTurnoAlumno(hora) {
+            const al = alumnos.find(a => a.id === usuarioLogueado.id);
+            if(al.estado === 'Vencido') {
+                alert('No puedes reservar turnos si tu cuota está vencida. Por favor contacta al administrador.');
+                return;
+            }
+            al.turnos.push(hora);
+            cargarPanelAlumno();
+        }
+
+        function cancelarTurnoAlumno(hora) {
+            const al = alumnos.find(a => a.id === usuarioLogueado.id);
+            al.turnos = al.turnos.filter(t => t !== hora);
+            cargarPanelAlumno();
+        }
+
+
+        // CONTROLADORES DE INTERFAZ DEL ADMINISTRADOR
+        function cargarPanelAdmin() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('logout-zone').classList.remove('hidden');
+            document.getElementById('user-logged-name').innerText = "Panel Administrador";
+
+            renderMétricasAdmin();
+            renderAlumnosAdmin();
+            renderMonitorCamasAdmin();
+        }
+
+        function renderMétricasAdmin() {
+            const hoy = new Date();
+            let alDia = 0;
+            let aVencer = 0;
+
+            alumnos.forEach(a => {
+                if(a.estado === 'Al día') alDia++;
+                
+                const fechaVence = new Date(a.vence);
+                const diferenciaTiempo = fechaVence - hoy;
+                const diasRestantes = Math.ceil(diferenciaTiempo / (1000 * 60 * 60 * 24));
+                
+                if(diasRestantes >= 0 && diasRestantes <= 7) {
+                    aVencer++;
+                }
+            });
+
+            document.getElementById('adm-count-aldia').innerText = alDia;
+            document.getElementById('adm-count-vencer').innerText = aVencer;
+        }
+
+        function renderAlumnosAdmin() {
+            const tbody = document.getElementById('adm-tabla-alumnos');
+            tbody.innerHTML = '';
+
+            alumnos.forEach(a => {
+                const badgeColor = a.estado === 'Al día' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const turnosBadges = a.turnos.map(t => `<span class="inline-block bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded mr-1 mb-1">${t}</span>`).join('') || '<span class="text-xs text-gray-400">Sin turnos</span>';
+
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50 text-sm">
+                        <td class="p-3 font-medium text-gray-900">${a.nombre}</td>
+                        <td class="p-3 font-mono text-xs text-gray-500">User: ${a.user}<br>Pass: ${a.pass}</td>
+                        <td class="p-3"><span class="px-2 py-1 rounded text-xs font-bold ${badgeColor}">${a.estado}</span></td>
+                        <td class="p-3 font-medium text-gray-600">${a.vence}</td>
+                        <td class="p-3 max-w-xs">${turnosBadges}</td>
+                        <td class="p-3 text-right space-y-1 md:space-y-0">
+                            <button onclick="abrirModalAsignarTurnoManual(${a.id})" class="text-xs bg-indigo-50 text-indigo-600 px-2 py-1 rounded hover:bg-indigo-100 mr-1">Asignar Turno</button>
+                            <button onclick="mostrarModalEditar(${a.id})" class="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded hover:bg-blue-100 mr-1">Editar</button>
+                            <button onclick="eliminarAlumno(${a.id})" class="text-xs bg-red-50 text-red-600 px-2 py-1 rounded hover:bg-red-100">Borrar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderMonitorCamasAdmin() {
+            const contenedor = document.getElementById('adm-monitor-turnos');
+            contenedor.innerHTML = '';
+
+            turnosHorarios.forEach(t => {
+                const alumnosEnTurno = alumnos.filter(a => a.turnos.includes(t.hora));
+                const ocupadas = alumnosEnTurno.length;
+                const libres = t.maxCamas - ocupadas;
+
+                let listaNombres = alumnosEnTurno.map(a => `<li class="text-xs text-gray-600 flex justify-between"><span>• ${a.nombre}</span> <button onclick="removerTurnoDesdeAdmin(${a.id}, '${t.hora}')" class="text-red-400 hover:text-red-600 text-[10px]">Quitar</button></li>`).join('');
+                if(listaNombres === '') listaNombres = '<li class="text-xs text-gray-400 italic">Sin alumnos registrados</li>';
+
+                contenedor.innerHTML += `
+                    <div class="border rounded-xl p-4 bg-gray-50 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-shanti text-lg">${t.hora}</span>
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded ${libres > 2 ? 'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}">${libres} camas libres</span>
+                            </div>
+                            <div class="w-full bg-gray-200 h-2 rounded-full mb-3">
+                                <div class="bg-shanti h-2 rounded-full" style="width: ${(ocupadas/t.maxCamas)*100}%"></div>
+                            </div>
+                            <ul class="space-y-1 border-t pt-2 mt-2">
+                                ${listaNombres}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ACCIONES CRUD DESDE EL ADMIN
+        function mostrarModalCrear() {
+            document.getElementById('modal-titulo').innerText = "Nuevo Alumno";
+            document.getElementById('edit-id').value = "";
+            document.getElementById('edit-nombre').value = "";
+            document.getElementById('edit-user').value = "";
+            document.getElementById('edit-pass').value = "";
+            document.getElementById('edit-pago').value = "Al día";
+            document.getElementById('edit-vence').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-alumno').classList.remove('hidden');
+        }
+
+        function mostrarModalEditar(id) {
+            const a = alumnos.find(al => al.id === id);
+            document.getElementById('modal-titulo').innerText = "Editar Alumno";
+            document.getElementById('edit-id').value = a.id;
+            document.getElementById('edit-nombre').value = a.nombre;
+            document.getElementById('edit-user').value = a.user;
+            document.getElementById('edit-pass').value = a.pass;
+            document.getElementById('edit-pago').value = a.estado;
+            document.getElementById('edit-vence').value = a.vence;
+            document.getElementById('modal-alumno').classList.remove('hidden');
+        }
+
+        function cerrarModal() { document.getElementById('modal-alumno').classList.add('hidden'); }
+
+        function guardarAlumno() {
+            const id = document.getElementById('edit-id').value;
+            const nombre = document.getElementById('edit-nombre').value;
+            const user = document.getElementById('edit-user').value;
+            const pass = document.getElementById('edit-pass').value;
+            const estado = document.getElementById('edit-pago').value;
+            const vence = document.getElementById('edit-vence').value;
+
+            if(!nombre || !user || !pass || !vence) { alert("Completa todos los campos"); return; }
+
+            if(id) { // Editar
+                const a = alumnos.find(al => al.id == id);
+                a.nombre = nombre; a.user = user; a.pass = pass; a.estado = estado; a.vence = vence;
+            } else { // Crear
+                const nuevoId = alumnos.length > 0 ? Math.max(...alumnos.map(a => a.id)) + 1 : 1;
+                alumnos.push({ id: nuevoId, nombre, user, pass, estado, vence, turnos: [] });
+            }
+            cerrarModal();
+            cargarPanelAdmin();
+        }
+
+        function eliminarAlumno(id) {
+            if(confirm("¿Seguro que deseas eliminar este alumno?")) {
+                alumnos = alumnos.filter(a => a.id !== id);
+                cargarPanelAdmin();
+            }
+        }
+
+        // ASIGNACIONES DE TURNO DESDE EL ADMIN
+        function abrirModalAsignarTurnoManual(id) {
+            const a = alumnos.find(al => al.id === id);
+            document.getElementById('asig-alumno-id').value = a.id;
+            document.getElementById('asig-alumno-nombre').innerText = a.nombre;
+            
+            const select = document.getElementById('asig-turno-select');
+            select.innerHTML = '';
+            turnosHorarios.forEach(t => {
+                const ocupados = alumnos.filter(al => al.turnos.includes(t.hora)).length;
+                if(ocupados < t.maxCamas && !a.turnos.includes(t.hora)) {
+                    select.innerHTML += `<option value="${t.hora}">${t.hora} (${t.maxCamas - ocupados} camas libres)</option>`;
+                }
+            });
+
+            if(select.innerHTML === '') {
+                alert("No hay turnos con camas disponibles o el alumno ya los tiene todos reservados.");
+                return;
+            }
+
+            document.getElementById('modal-asignar-turno').classList.remove('hidden');
+        }
+
+        function cerrarModalTurno() { document.getElementById('modal-asignar-turno').classList.add('hidden'); }
+
+        function ejecutarAsignacionManual() {
+            const id = document.getElementById('asig-alumno-id').value;
+            const hora = document.getElementById('asig-turno-select').value;
+            const a = alumnos.find(al => al.id == id);
+            a.turnos.push(hora);
+            cerrarModalTurno();
+            cargarPanelAdmin();
+        }
+
+        function removerTurnoDesdeAdmin(alumnoId, hora) {
+            const a = alumnos.find(al => al.id === alumnoId);
+            a.turnos = a.turnos.filter(t => t !== hora);
+            cargarPanelAdmin();
+        }
+    </script>
+</body>
+</html>
